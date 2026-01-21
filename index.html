@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prova Virtual de Roupas | Visualização Fotorrealista</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Efeito de partículas animadas no fundo */
+        #background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.1);
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0.5;
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px) rotate(90deg);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(10px) translateX(-10px) rotate(180deg);
+                opacity: 0.3;
+            }
+            75% {
+                transform: translateY(-10px) translateX(15px) rotate(270deg);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(0) translateX(0) rotate(360deg);
+                opacity: 0.5;
+            }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: #6366f1;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Layout principal */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Painel de etapas */
+        .steps-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f1f5f9;
+        }
+        
+        .panel-title i {
+            color: #6366f1;
+        }
+        
+        /* Área de upload */
+        .upload-area {
+            border: 2px dashed rgba(99, 102, 241, 0.4);
+            border-radius: 16px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            background: rgba(15, 23, 42, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.05);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.1);
+        }
+        
+        .upload-area.active {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #6366f1;
+        }
+        
+        .upload-area.active .upload-icon {
+            color: #10b981;
+        }
+        
+        .upload-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-instructions {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .upload-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .file-name {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        /* Textarea de estilo */
+        .style-description {
+            margin-top: 2rem;
+        }
+        
+        .style-description label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+            color: #e2e8f0;
+        }
+        
+        .style-description textarea {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+        
+        .style-description textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Painel de visualização */
+        .preview-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .preview-title i {
+            color: #a855f7;
+        }
+        
+        .preview-container {
+            flex-grow: 1;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            min-height: 350px;
+            position: relative;
+        }
+        
+        .preview-placeholder {
+            text-align: center;
+            color: #64748b;
+        }
+        
+        .preview-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #475569;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 12px;
+            display: none;
+        }
+        
+        /* Botão de processamento */
+        .process-btn {
+            background: linear-gradient(90deg, #8b5cf6, #d946ef);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 2rem auto;
+            width: 300px;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+        
+        .process-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+        
+        .process-btn:active {
+            transform: translateY(-2px);
+        }
+        
+        .process-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+        
+        .process-btn:hover::after {
+            left: 100%;
+        }
+        
+        /* Resultado */
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #f1f5f9;
+        }
+        
+        .result-image {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .process-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Progresso */
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            width: 0%;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fundo animado com partículas -->
+    <div id="background-animation"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-tshirt logo-icon"></i>
+                <h1>Prova Virtual de Roupas</h1>
+            </div>
+            <p class="subtitle">
+                Veja como a roupa fica em uma pessoa real usando tecnologia de visualização fotorrealista avançada com IA.
+            </p>
+        </header>
+        
+        <div class="main-content">
+            <!-- Painel de etapas -->
+            <div class="steps-panel fade-in">
+                <h2 class="panel-title"><i class="fas fa-list-ol"></i> Etapas para Visualização</h2>
+                
+                <!-- Upload da pessoa -->
+                <div class="upload-area" id="modelUploadArea">
+                    <i class="fas fa-user-circle upload-icon"></i>
+                    <h3 class="upload-title">Upload da Imagem da Pessoa</h3>
+                    <p class="upload-instructions">Arraste ou clique para selecionar uma imagem</p>
+                    <button class="upload-btn" id="modelUploadBtn">Selecionar Imagem</button>
+                    <input type="file" id="modelUpload" accept="image/*" class="hidden" />
+                    <div class="file-name" id="modelFileName"></div>
+                </div>
+                
+                <!-- Upload da roupa -->
+                <div class="upload-area" id="clothUploadArea">
+                    <i class="fas fa-tshirt upload-icon"></i>
+                    <h3 class="upload-title">Upload da Imagem da Roupa</h3>
+                    <p class="upload-instructions">Arraste ou clique para selecionar uma imagem</p>
+                    <button class="upload-btn" id="clothUploadBtn">Selecionar Imagem</button>
+                    <input type="file" id="clothUpload" accept="image/*" class="hidden" />
+                    <div class="file-name" id="clothFileName"></div>
+                </div>
+                
+                <!-- Descrição de estilo -->
+                <div class="style-description">
+                    <label for="styleDesc"><i class="fas fa-palette"></i> Descrição de Estilo (Opcional)</label>
+                    <textarea id="styleDesc" placeholder="Ex: iluminação de estúdio, pose natural, fundo neutro, ambiente externo com luz do sol, close-up..."></textarea>
+                </div>
+                
+                <!-- Barra de progresso -->
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <!-- Painel de visualização -->
+            <div class="preview-panel fade-in">
+                <h2 class="preview-title"><i class="fas fa-eye"></i> Visualização Fotorrealista</h2>
+                <div class="preview-container" id="previewContainer">
+                    <div class="preview-placeholder" id="previewPlaceholder">
+                        <i class="fas fa-user-check"></i>
+                        <p>Após fazer o upload das imagens, você verá a visualização aqui</p>
+                        <p class="upload-instructions" style="margin-top: 1rem;">Resultado em alta qualidade com tecnologia de IA</p>
+                    </div>
+                    <img id="modelPreview" class="preview-image" alt="Pré-visualização do modelo">
+                    <img id="clothPreview" class="preview-image" alt="Pré-visualização da roupa">
+                </div>
+                
+                <!-- Resultado da visualização -->
+                <div class="result-container" id="resultContainer">
+                    <h3 class="result-title"><i class="fas fa-magic"></i> Resultado da Prova Virtual</h3>
+                    <img id="resultImage" class="result-image" alt="Resultado da prova virtual">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Botão para processar -->
+        <button class="process-btn" id="processBtn">
+            <i class="fas fa-play-circle"></i> Gerar Visualização Fotorrealista
+        </button>
+    </div>
+
+    <script>
+        // Criar partículas animadas para o fundo
+        function createParticles() {
+            const container = document.getElementById('background-animation');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Tamanho aleatório
+                const size = Math.random() * 100 + 20;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posição aleatória
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Cor com variação
+                const hue = 260 + Math.random() * 40;
+                const opacity = 0.1 + Math.random() * 0.2;
+                particle.style.background = `rgba(${99 + Math.random() * 50}, ${102 + Math.random() * 50}, ${241 + Math.random() * 50}, ${opacity})`;
+                
+                // Animação com duração aleatória
+                const duration = 15 + Math.random() * 15;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // Inicializar as partículas
+        createParticles();
+        
+        // Elementos DOM
+        const modelUpload = document.getElementById('modelUpload');
+        const clothUpload = document.getElementById('clothUpload');
+        const modelUploadBtn = document.getElementById('modelUploadBtn');
+        const clothUploadBtn = document.getElementById('clothUploadBtn');
+        const modelUploadArea = document.getElementById('modelUploadArea');
+        const clothUploadArea = document.getElementById('clothUploadArea');
+        const modelFileName = document.getElementById('modelFileName');
+        const clothFileName = document.getElementById('clothFileName');
+        const modelPreview = document.getElementById('modelPreview');
+        const clothPreview = document.getElementById('clothPreview');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+        const previewContainer = document.getElementById('previewContainer');
+        const processBtn = document.getElementById('processBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultImage = document.getElementById('resultImage');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        
+        // Manipular upload do modelo
+        modelUploadBtn.addEventListener('click', () => modelUpload.click());
+        modelUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            modelUploadArea.classList.add('active');
+        });
+        
+        modelUploadArea.addEventListener('dragleave', () => {
+            modelUploadArea.classList.remove('active');
+        });
+        
+        modelUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            modelUploadArea.classList.remove('active');
+            if (e.dataTransfer.files.length) {
+                modelUpload.files = e.dataTransfer.files;
+                handleModelUpload();
+            }
+        });
+        
+        modelUpload.addEventListener('change', handleModelUpload);
+        
+        function handleModelUpload() {
+            if (modelUpload.files.length > 0) {
+                const file = modelUpload.files[0];
+                modelFileName.innerHTML = `<i class="fas fa-check-circle"></i> ${file.name}`;
+                modelUploadArea.classList.add('active');
+                
+                // Mostrar pré-visualização
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    modelPreview.src = e.target.result;
+                    modelPreview.style.display = 'block';
+                    previewPlaceholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Manipular upload da roupa
+        clothUploadBtn.addEventListener('click', () => clothUpload.click());
+        clothUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            clothUploadArea.classList.add('active');
+        });
+        
+        clothUploadArea.addEventListener('dragleave', () => {
+            clothUploadArea.classList.remove('active');
+        });
+        
+        clothUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            clothUploadArea.classList.remove('active');
+            if (e.dataTransfer.files.length) {
+                clothUpload.files = e.dataTransfer.files;
+                handleClothUpload();
+            }
+        });
+        
+        clothUpload.addEventListener('change', handleClothUpload);
+        
+        function handleClothUpload() {
+            if (clothUpload.files.length > 0) {
+                const file = clothUpload.files[0];
+                clothFileName.innerHTML = `<i class="fas fa-check-circle"></i> ${file.name}`;
+                clothUploadArea.classList.add('active');
+                
+                // Mostrar pré-visualização
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    clothPreview.src = e.target.result;
+                    clothPreview.style.display = 'block';
+                    previewPlaceholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Processar visualização
+        processBtn.addEventListener('click', processVisualization);
+        
+        function processVisualization() {
+            // Verificar se ambas as imagens foram carregadas
+            if (!modelUpload.files.length || !clothUpload.files.length) {
+                alert('Por favor, faça upload da imagem da pessoa e da roupa antes de processar.');
+                return;
+            }
+            
+            // Mostrar barra de progresso
+            progressBar.style.display = 'block';
+            progressFill.style.width = '0%';
+            
+            // Simular processamento com barra de progresso
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressFill.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    // Mostrar resultado (simulado)
+                    showResult();
+                }
+            }, 100);
+        }
+        
+        function showResult() {
+            // Em uma implementação real, aqui você enviaria as imagens para um servidor
+            // e processaria com IA. Por enquanto, vamos mostrar uma imagem de exemplo.
+            
+            // Ocultar barra de progresso
+            setTimeout(() => {
+                progressBar.style.display = 'none';
+                
+                // Mostrar resultado
+                resultImage.src = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+                resultContainer.style.display = 'block';
+                
+                // Rolar para o resultado
+                resultContainer.scrollIntoView({ behavior: 'smooth' });
+                
+                // Mostrar notificação de sucesso
+                showNotification('Visualização fotorrealista gerada com sucesso!');
+            }, 500);
+        }
+        
+        // Função para mostrar notificação
+        function showNotification(message) {
+            // Criar elemento de notificação
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(90deg, #10b981, #3b82f6);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1000;
+                transform: translateX(150%);
+                transition: transform 0.3s ease;
+                font-weight: 500;
+            `;
+            notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            // Mostrar notificação
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remover notificação após 3 segundos
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Adicionar animação de entrada aos elementos
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
